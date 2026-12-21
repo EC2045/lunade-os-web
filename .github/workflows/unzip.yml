@@ -1,0 +1,38 @@
+name: Unzip lunade-os-web.zip
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - lunade-os-web.zip
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract lunade-os-web.zip
+        run: |
+          unzip -o lunade-os-web.zip -d .
+          # 展開後に元のzipを削除したい場合は下の行のコメントを外してください
+          # rm -f lunade-os-web.zip
+
+      - name: Commit and push extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "変更はありません。"
+          else
+            git commit -m "Extract lunade-os-web.zip"
+            git push
+          fi
